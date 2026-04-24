@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P3TO Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900">
+    <div class="min-h-screen p-6">
+        <div class="max-w-6xl mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-8">
+                <h1 class="text-4xl font-bold text-white">👑 P3TO LUXURY DASHBOARD</h1>
+                <p class="text-gray-400 mt-2">Full Monitoring Bot Discord</p>
+            </div>
+            
+            <!-- Status Bar -->
+            <div class="bg-green-600/20 border border-green-500 rounded-lg p-4 mb-6 text-center" id="statusBar">
+                <span class="text-green-400 font-bold">🔍 Mengecek koneksi ke API...</span>
+            </div>
+            
+            <!-- Grid Menu (10 fitur) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                <div class="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition cursor-pointer" onclick="showSection('botInfo')">
+                    <div class="text-4xl mb-3">🤖</div>
+                    <h3 class="text-xl font-bold text-white">Bot Info</h3>
+                    <p class="text-gray-400 text-sm">Informasi lengkap tentang bot</p>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition cursor-pointer" onclick="showSection('serverStats')">
+                    <div class="text-4xl mb-3">📊</div>
+                    <h3 class="text-xl font-bold text-white">Server Statistic</h3>
+                    <p class="text-gray-400 text-sm">Data statistik server</p>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition cursor-pointer" onclick="showSection('resetPV')">
+                    <div class="text-4xl mb-3">🔄</div>
+                    <h3 class="text-xl font-bold text-white">Reset PV</h3>
+                    <p class="text-gray-400 text-sm">Reset PV user tanpa sepengetahuan</p>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition cursor-pointer" onclick="showSection('addPV')">
+                    <div class="text-4xl mb-3">➕</div>
+                    <h3 class="text-xl font-bold text-white">Tambah PV</h3>
+                    <p class="text-gray-400 text-sm">Tambah PV user diam-diam</p>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition cursor-pointer" onclick="showSection('history')">
+                    <div class="text-4xl mb-3">📜</div>
+                    <h3 class="text-xl font-bold text-white">History Game</h3>
+                    <p class="text-gray-400 text-sm">Lihat history game player</p>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition cursor-pointer" onclick="showSection('monitor')">
+                    <div class="text-4xl mb-3">👁️</div>
+                    <h3 class="text-xl font-bold text-white">Monitor Player</h3>
+                    <p class="text-gray-400 text-sm">Player yang sedang aktif</p>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition cursor-pointer" onclick="showSection('tax')">
+                    <div class="text-4xl mb-3">💰</div>
+                    <h3 class="text-xl font-bold text-white">Total Tax</h3>
+                    <p class="text-gray-400 text-sm">Pemasukan dari pajak game</p>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition cursor-pointer" onclick="showSection('topWinners')">
+                    <div class="text-4xl mb-3">🏆</div>
+                    <h3 class="text-xl font-bold text-white">Top Winners</h3>
+                    <p class="text-gray-400 text-sm">Player dengan hadiah tertinggi</p>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition cursor-pointer" onclick="showSection('redeem')">
+                    <div class="text-4xl mb-3">🎟️</div>
+                    <h3 class="text-xl font-bold text-white">Buat Kode</h3>
+                    <p class="text-gray-400 text-sm">Buat kode redeem</p>
+                </div>
+                <div class="bg-gray-800 rounded-xl p-6 hover:bg-gray-700 transition cursor-pointer" onclick="showSection('event')">
+                    <div class="text-4xl mb-3">🎲</div>
+                    <h3 class="text-xl font-bold text-white">Event Control</h3>
+                    <p class="text-gray-400 text-sm">Kontrol event jackpot</p>
+                </div>
+            </div>
+            
+            <!-- Area konten (akan berisi data dari API) -->
+            <div id="contentArea" class="bg-gray-800 rounded-xl p-6">
+                <p class="text-gray-400 text-center">Klik salah satu menu di atas untuk melihat data</p>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // KONFIGURASI API (GANTI DENGAN IP VPS KAMU!)
+        const API_URL = "http://111.221.40.19:3001";
+        const API_KEY = "p3toSuperSecret";
+        
+        // Fungsi untuk memanggil API
+        async function callApi(endpoint, method = 'GET', body = null) {
+            try {
+                const options = {
+                    method: method,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'x-api-key': API_KEY
+                    }
+                };
+                if (body) options.body = JSON.stringify(body);
+                
+                const response = await fetch(`${API_URL}${endpoint}`, options);
+                if (!response.ok) throw new Error('API Error');
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                document.getElementById('statusBar').innerHTML = '<span class="text-red-400 font-bold">❌ GAGAL TERHUBUNG KE API! Pastikan api.js berjalan di VPS</span>';
+                return null;
+            }
+        }
+        
+        // Cek status bot saat halaman dimuat
+        async function checkStatus() {
+            const data = await callApi('/api/bot-info');
+            if (data) {
+                document.getElementById('statusBar').innerHTML = `<span class="text-green-400 font-bold">✅ BOT ONLINE | Uptime: ${Math.floor(data.uptime / 3600)} jam</span>`;
+            }
+        }
+        checkStatus();
+        setInterval(checkStatus, 30000);
+        
+        // Fungsi untuk menampilkan konten sesuai menu
+        async function showSection(section) {
+            const content = document.getElementById('contentArea');
+            
+            if (section === 'botInfo') {
+                const data = await callApi('/api/bot-info');
+                if (!data) return;
+                content.innerHTML = `
+                    <h2 class="text-2xl font-bold text-white mb-4">🤖 Bot Info</h2>
+                    <div class="space-y-2 text-gray-300">
+                        <p>⚡ Status: <span class="text-green-400">${data.status}</span></p>
+                        <p>👑 Owner: ${data.owner}</p>
+                        <p>📦 Prefix: ${data.prefix}</p>
+                        <p>🎮 Game: ${data.games.join(', ')}</p>
+                        <p>⏱️ Uptime: ${Math.floor(data.uptime / 3600)} jam ${Math.floor((data.uptime % 3600) / 60)} menit</p>
+                    </div>
+                `;
+            }
+            else if (section === 'serverStats') {
+                const data = await callApi('/api/server-stats');
+                if (!data) return;
+                content.innerHTML = `
+                    <h2 class="text-2xl font-bold text-white mb-4">📊 Server Statistic</h2>
+                    <div class="bg-gray-700 p-4 rounded-lg text-center">
+                        <p class="text-gray-400">Total User</p>
+                        <p class="text-3xl font-bold text-yellow-400">${data.totalUsers}</p>
+                        <p class="text-gray-400 mt-4">Total PV di Sistem</p>
+                        <p class="text-3xl font-bold text-yellow-400">${data.totalPV.toLocaleString()} PV</p>
+                    </div>
+                `;
+            }
+            else if (section === 'resetPV') {
+                content.innerHTML = `
+                    <h2 class="text-2xl font-bold text-white mb-4">🔄 Reset PV User</h2>
+                    <input type="text" id="resetUserId" placeholder="User ID (contoh: 1456085592327848019)" class="w-full p-3 rounded-lg bg-gray-700 text-white mb-3">
+                    <button onclick="resetPV()" class="bg-red-500 px-6 py-2 rounded-lg text-white">RESET PV</button>
+                    <div id="resetResult" class="mt-3"></div>
+                `;
+                window.resetPV = async () => {
+                    const userId = document.getElementById('resetUserId').value;
+                    if (!userId) return alert('Masukkan User ID!');
+                    const result = await callApi('/api/reset-pv', 'POST', { userId });
+                    if (result) document.getElementById('resetResult').innerHTML = `<div class="bg-green-600/20 p-3 rounded-lg text-green-400">✅ ${result.message}</div>`;
+                };
+            }
+            else if (section === 'addPV') {
+                content.innerHTML = `
+                    <h2 class="text-2xl font-bold text-white mb-4">➕ Tambah PV User</h2>
+                    <input type="text" id="addUserId" placeholder="User ID" class="w-full p-3 rounded-lg bg-gray-700 text-white mb-3">
+                    <input type="number" id="addAmount" placeholder="Jumlah PV" class="w-full p-3 rounded-lg bg-gray-700 text-white mb-3">
+                    <button onclick="addPV()" class="bg-green-500 px-6 py-2 rounded-lg text-white">TAMBAH PV</button>
+                    <div id="addResult" class="mt-3"></div>
+                `;
+                window.addPV = async () => {
+                    const userId = document.getElementById('addUserId').value;
+                    const amount = parseInt(document.getElementById('addAmount').value);
+                    if (!userId || !amount) return alert('Isi semua field!');
+                    const result = await callApi('/api/add-pv', 'POST', { userId, amount });
+                    if (result) document.getElementById('addResult').innerHTML = `<div class="bg-green-600/20 p-3 rounded-lg text-green-400">✅ Berhasil! Sekarang ${result.newPV.toLocaleString()} PV</div>`;
+                };
+            }
+            else if (section === 'history') {
+                content.innerHTML = `
+                    <h2 class="text-2xl font-bold text-white mb-4">📜 History Game Player</h2>
+                    <input type="text" id="historyUserId" placeholder="User ID" class="w-full p-3 rounded-lg bg-gray-700 text-white mb-3">
+                    <button onclick="showHistory()" class="bg-blue-500 px-6 py-2 rounded-lg text-white">LIHAT HISTORY</button>
+                    <div id="historyResult" class="mt-3"></div>
+                `;
+                window.showHistory = async () => {
+                    const userId = document.getElementById('historyUserId').value;
+                    if (!userId) return alert('Masukkan User ID!');
+                    const data = await callApi(`/api/history/${userId}`);
+                    if (data && data.history.length === 0) {
+                        document.getElementById('historyResult').innerHTML = `<div class="text-gray-400">Tidak ada history</div>`;
+                    } else if (data) {
+                        let html = '<div class="space-y-2">';
+                        for (const h of data.history) {
+                            html += `<div class="bg-gray-700 p-3 rounded-lg">🎮 ${h.game} | ${new Date(h.timestamp).toLocaleString()}</div>`;
+                        }
+                        html += '</div>';
+                        document.getElementById('historyResult').innerHTML = html;
+                    }
+                };
+            }
+            else if (section === 'monitor') {
+                const data = await callApi('/api/active-players');
+                if (!data) return;
+                if (data.active.length === 0) {
+                    content.innerHTML = `<h2 class="text-2xl font-bold text-white mb-4">👁️ Monitor Player</h2><p class="text-gray-400">Tidak ada player aktif</p>`;
+                } else {
+                    let html = `<h2 class="text-2xl font-bold text-white mb-4">👁️ Monitor Player (${data.active.length} aktif)</h2><div class="space-y-2">`;
+                    for (const p of data.active) {
+                        html += `<div class="bg-gray-700 p-3 rounded-lg">👤 ${p.userId} | 🎮 ${p.command || 'Idle'}</div>`;
+                    }
+                    html += '</div>';
+                    content.innerHTML = html;
+                }
+            }
+            else if (section === 'tax') {
+                const data = await callApi('/api/total-tax');
+                if (!data) return;
+                content.innerHTML = `
+                    <h2 class="text-2xl font-bold text-white mb-4">💰 Total Pemasukan dari Pajak</h2>
+                    <div class="bg-gray-700 p-6 rounded-lg text-center">
+                        <p class="text-5xl font-bold text-yellow-400">${data.totalTax.toLocaleString()} PV</p>
+                        <p class="text-gray-400 mt-2">Dari pajak game (cf, suit, battle, dll)</p>
+                    </div>
+                `;
+            }
+            else if (section === 'topWinners') {
+                const data = await callApi('/api/top-winners');
+                if (!data) return;
+                let html = `<h2 class="text-2xl font-bold text-white mb-4">🏆 Top 10 Winners</h2><div class="space-y-2">`;
+                for (let i = 0; i < data.topWinners.length; i++) {
+                    const w = data.topWinners[i];
+                    html += `<div class="bg-gray-700 p-3 rounded-lg flex justify-between">
+                                <span>${i+1}. ${w.userId}</span>
+                                <span class="text-yellow-400 font-bold">${w.wins} wins</span>
+                            </div>`;
+                }
+                html += '</div>';
+                content.innerHTML = html;
+            }
+            else if (section === 'redeem') {
+                content.innerHTML = `
+                    <h2 class="text-2xl font-bold text-white mb-4">🎟️ Buat Kode Redeem</h2>
+                    <input type="text" id="codeName" placeholder="Nama Kode" class="w-full p-3 rounded-lg bg-gray-700 text-white mb-3">
+                    <input type="number" id="codePV" placeholder="Hadiah PV" class="w-full p-3 rounded-lg bg-gray-700 text-white mb-3">
+                    <input type="number" id="codeMax" placeholder="Maksimal Klaim" class="w-full p-3 rounded-lg bg-gray-700 text-white mb-3">
+                    <button onclick="createCode()" class="bg-purple-500 px-6 py-2 rounded-lg text-white">BUAT KODE</button>
+                    <div id="codeResult" class="mt-3"></div>
+                `;
+                window.createCode = async () => {
+                    const code = document.getElementById('codeName').value;
+                    const pv = parseInt(document.getElementById('codePV').value);
+                    const maxUses = parseInt(document.getElementById('codeMax').value);
+                    if (!code || !pv || !maxUses) return alert('Isi semua field!');
+                    const result = await callApi('/api/create-redeem', 'POST', { code, pv, maxUses });
+                    if (result) document.getElementById('codeResult').innerHTML = `<div class="bg-green-600/20 p-3 rounded-lg text-green-400">✅ ${result.message}</div>`;
+                };
+            }
+            else if (section === 'event') {
+                const status = await callApi('/api/event-status');
+                if (!status) return;
+                content.innerHTML = `
+                    <h2 class="text-2xl font-bold text-white mb-4">🎲 Event Control</h2>
+                    <div class="bg-gray-700 p-4 rounded-lg mb-4">
+                        <p>Status: ${status.active ? '<span class="text-green-400">AKTIF</span>' : '<span class="text-red-400">TIDAK AKTIF</span>'}</p>
+                        <p>Hadiah: ${status.prize.toLocaleString()} PV</p>
+                        <p>Nomor: ${status.start} - ${status.end}</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <input type="number" id="eventPrize" placeholder="Hadiah" class="p-3 rounded-lg bg-gray-700 text-white">
+                        <input type="number" id="eventStart" placeholder="Nomor Mulai" class="p-3 rounded-lg bg-gray-700 text-white">
+                        <input type="number" id="eventEnd" placeholder="Nomor Selesai" class="p-3 rounded-lg bg-gray-700 text-white">
+                        <button onclick="startEvent()" class="bg-green-500 p-3 rounded-lg text-white">START</button>
+                        <button onclick="stopEvent()" class="bg-red-500 p-3 rounded-lg text-white">STOP</button>
+                        <button onclick="drawEvent()" class="bg-yellow-500 p-3 rounded-lg text-white">DRAW</button>
+                    </div>
+                    <div id="eventResult" class="mt-3"></div>
+                `;
+                window.startEvent = async () => {
+                    const prize = parseInt(document.getElementById('eventPrize').value) || 50000;
+                    const start = parseInt(document.getElementById('eventStart').value) || 1;
+                    const end = parseInt(document.getElementById('eventEnd').value) || 20;
+                    await callApi('/api/event-start', 'POST', { prize, start, end });
+                    document.getElementById('eventResult').innerHTML = `<div class="bg-green-600/20 p-3 rounded-lg text-green-400">✅ Event dimulai!</div>`;
+                };
+                window.stopEvent = async () => {
+                    await callApi('/api/event-stop', 'POST');
+                    document.getElementById('eventResult').innerHTML = `<div class="bg-green-600/20 p-3 rounded-lg text-green-400">⏹️ Event dihentikan!</div>`;
+                };
+                window.drawEvent = async () => {
+                    const result = await callApi('/api/event-draw', 'POST');
+                    if (result && result.success) {
+                        document.getElementById('eventResult').innerHTML = `<div class="bg-yellow-600/20 p-3 rounded-lg text-yellow-400">🎉 WINNER! Nomor ${result.winnerNum} - ${result.winnerId} dapat ${result.prize.toLocaleString()} PV!</div>`;
+                    } else if (result) {
+                        document.getElementById('eventResult').innerHTML = `<div class="bg-red-600/20 p-3 rounded-lg text-red-400">${result.message}</div>`;
+                    }
+                };
+            }
+        }
+    </script>
+</body>
+</html>
